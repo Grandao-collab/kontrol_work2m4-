@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="toolbar">
+        <h2>My notes</h2>
+        <a href="{% url 'note_create' %}" class="btn btn-primary">Add note</a>
+    </div>
+
+    <form method="get">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by title">
+            <select name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    {% if object_list %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for note in object_list %}
+                <tr>
+                    <td>{{ note.title }}</td>
+                    <td class="muted">{{ note.category|default:'No category' }}</td>
+                    <td class="muted">{{ note.updated_at|date:'Y-m-d H:i' }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'note_edit' note.pk %}" class="btn btn-secondary">Edit</a>
+                            <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn btn-secondary">Previous</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn btn-secondary">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <p class="empty">No notes found.</p>
+    {% endif %}
+</div>
+{% endblock %}

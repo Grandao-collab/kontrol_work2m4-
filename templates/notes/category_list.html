@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="toolbar">
+        <h2>Categories</h2>
+        <a href="{% url 'category_create' %}" class="btn btn-primary">Add category</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if object_list %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in object_list %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td class="muted">{{ category.notes.count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty">No categories yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
